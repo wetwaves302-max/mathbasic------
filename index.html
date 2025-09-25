@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>分數加減（含正負數）步驟練習｜九九乘法思維</title>
+<meta name="description" content="用九九乘法表思維完成分數加減：先選共同分母，再上下同乘，最後同分母加減並可約分。強化步驟理解，含正負數、音效與計分、進度與即時診斷。">
+<style>
+:root{
+  --bg:#fff8fb; --card:#fff; --ink:#2c2c2c; --muted:#6b7280;
+  --pri:#ff8bb6; --pri2:#ffd6e7; --good:#2e7d32; --bad:#c62828;
+  --shadow:0 10px 24px rgba(255,139,182,.15); --r:18px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:ui-rounded,system-ui,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--ink);background:linear-gradient(#fff,var(--bg))}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(#fff,var(--bg));box-shadow:0 4px 16px rgba(0,0,0,.05);padding:8px 12px}
+.wrap{max-width:980px;margin:0 auto;padding:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.logo{width:38px;height:38px;border-radius:12px;background:var(--pri2);display:grid;place-items:center;box-shadow:var(--shadow);font-size:20px}
+.brand h1{margin:0;font-size:17px}
+.brand p{margin:0;color:var(--muted);font-size:12px}
+
+.rule-strip{
+  position:sticky; top:56px; z-index:19;
+  display:flex; gap:10px; align-items:center; overflow:auto;
+  background:#fff; border:1px solid #f1f1f1; border-left:6px solid var(--pri);
+  border-radius:12px; padding:6px 10px; box-shadow:var(--shadow); margin-top:8px;
+  font-size:12px; white-space:nowrap;
+}
+.rule-chip{background:#ffe5ef; padding:3px 8px; border-radius:999px; font-size:12px}
+.rule-btn{border:none;background:#fff;padding:4px 8px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer;font-size:12px}
+
+.bar{width:100%;height:10px;background:#f0f0f0;border-radius:999px;overflow:hidden;margin-top:8px}
+.fill{height:100%;width:0%;background:linear-gradient(90deg,var(--pri),#ffa1c5);transition:width .35s;border-radius:999px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;color:#444;font-size:12px}
+.chip{background:#fff;padding:6px 10px;border-radius:999px;box-shadow:var(--shadow)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#fff;box-shadow:var(--shadow)}
+.timer{font-weight:700;color:#c62828}
+
+.grid{display:grid;gap:12px;grid-template-columns:1fr;margin-top:10px}
+@media(min-width:900px){.grid{grid-template-columns:300px 1fr}}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:12px}
+.section-title{margin:0 0 8px;font-size:15px;font-weight:700}
+
+.problem{font-size:24px;font-weight:800;letter-spacing:.5px;padding:10px 12px;border-radius:14px;background:linear-gradient(180deg,#fff,#fff2f6);box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;min-height:68px;word-break:break-word}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.frac{display:inline-grid;grid-template-rows:auto auto;align-items:center;justify-items:center;padding:4px 6px}
+.frac .bar{height:2px;background:#333;width:100%}
+.frac input{width:72px;text-align:center;padding:6px 8px;border-radius:10px;border:2px solid #eee;font-size:18px}
+.small{font-size:12px;color:var(--muted)}
+.kbd{font-family:ui-monospace,Consolas,Menlo,monospace;background:#f7f7f7;border:1px solid #e5e5e5;border-radius:6px;padding:0 6px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.btn{border:none;border-radius:12px;padding:8px 10px;background:#fff;box-shadow:var(--shadow);font-size:14px;cursor:pointer}
+.btn.primary{background:var(--pri);color:#fff}
+.answer-input{width:120px;font-size:19px;padding:10px 12px;border-radius:12px;border:2px solid #eee}
+.feedback{border-left:6px solid var(--pri);background:#fff;padding:10px;border-radius:12px;box-shadow:var(--shadow);line-height:1.6;font-size:14px;margin-top:8px}
+.step{padding:6px 10px;background:#fafafa;border-radius:10px;margin:6px 0;border:1px dashed #eee}
+.keypad{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}
+.key{padding:10px 8px;border:none;border-radius:12px;background:#fff;box-shadow:var(--shadow);font-size:18px;cursor:pointer}
+.key.primary{background:#ff8bb6;color:#fff}
+.footer{text-align:center;color:#6b7280;padding:14px 0 36px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">🌸</div>
+      <div>
+        <h1>分數加減（含正負數）｜九九乘法思維</h1>
+        <p>步驟：選共同分母 → 上下同乘 → 同分母加減 → 約分（可選）</p>
+      </div>
+    </div>
+
+    <div class="rule-strip">
+      <span class="rule-chip">步驟1：找 <b>最小公分母</b>（用九九表）</span>
+      <span class="rule-chip">步驟2：<b>上下同乘</b> m₁、m₂</span>
+      <span class="rule-chip">步驟3：同分母後做 <b>加減</b>（處理負號）</span>
+      <button id="btnShowTable" class="rule-btn">展開九九表</button>
+    </div>
+
+    <div class="bar" aria-label="progress"><div id="progressFill" class="fill"></div></div>
+    <div class="stats">
+      <span class="chip">題數：<b id="qCount">0</b></span>
+      <span class="chip">正確：<b id="qCorrect">0</b></span>
+      <span class="chip">正確率：<b id="qRate">0%</b></span>
+      <span class="chip">分數：<b id="score">0</b></span>
+      <span class="chip">連對：<b id="streak">0</b> 🔥</span>
+      <span class="badge">模式：<b id="modeLabel">分數加減</b></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap grid">
+  <!-- 左：工具與控制 -->
+  <section class="card">
+    <h2 class="section-title">工具與控制</h2>
+    <div id="mulTable" class="small" style="display:none;margin-bottom:8px"></div>
+
+    <div class="controls">
+      <button class="btn" id="btnPrev" disabled>上一題（檢視）</button>
+      <button class="btn" id="btnNext" disabled>下一題</button>
+      <button class="btn primary" id="btnNew">換一題</button>
+    </div>
+    <div class="controls">
+      <button class="btn" id="btnReset">重置統計</button>
+    </div>
+    <p class="small">配分：答對 +10、答錯 −5。每一步皆可檢查並獲得提示。</p>
+  </section>
+
+  <!-- 右：作答（分步填空） -->
+  <section class="card">
+    <div class="problem" id="problem">按「換一題」開始</div>
+
+    <!-- Step 1: LCM 與乘數 m1, m2 -->
+    <div class="step">
+      <b>步驟 1｜共同分母與上下同乘</b>
+      <div class="row">
+        <span>原式：</span>
+        <span id="f1" class="frac">
+          <span id="a1">?</span>
+          <span class="bar"></span>
+          <span id="b1">?</span>
+        </span>
+        <span id="op">+</span>
+        <span id="f2" class="frac">
+          <span id="a2">?</span>
+          <span class="bar"></span>
+          <span id="b2">?</span>
+        </span>
+      </div>
+      <div class="row">
+        <span>共同分母 LCM = </span>
+        <input id="inLCM" placeholder="例如 12"/>
+        <span class="small">（可用上方九九表找倍數）</span>
+      </div>
+      <div class="row">
+        <span>乘數 m₁（讓 b₁×m₁=LCM）：</span><input id="inM1" placeholder="m1"/>
+        <span>、m₂（讓 b₂×m₂=LCM）：</span><input id="inM2" placeholder="m2"/>
+        <button class="btn" id="btnCheck1">檢查步驟1</button>
+      </div>
+      <div id="fb1" class="feedback" style="display:none"></div>
+    </div>
+
+    <!-- Step 2: 等值分數 -->
+    <div class="step">
+      <b>步驟 2｜寫出等值分數</b>
+      <div class="row">
+        <span>等值後：</span>
+        <span class="frac">
+          <input id="inA1p" class="answer-input" placeholder="a₁×m₁"/>
+          <span class="bar"></span>
+          <input id="inDen" class="answer-input" placeholder="LCM"/>
+        </span>
+        <span id="op2">+</span>
+        <span class="frac">
+          <input id="inA2p" class="answer-input" placeholder="a₂×m₂"/>
+          <span class="bar"></span>
+          <input id="inDen2" class="answer-input" placeholder="LCM"/>
+        </span>
+        <button class="btn" id="btnCheck2">檢查步驟2</button>
+      </div>
+      <div id="fb2" class="feedback" style="display:none"></div>
+    </div>
+
+    <!-- Step 3: 同分母加減 -->
+    <div class="step">
+      <b>步驟 3｜同分母加減</b>
+      <div class="row">
+        <span>分子合併：</span>
+        <input id="inNumSum" class="answer-input" placeholder="分子相加或相減"/>
+        <span>/</span>
+        <input id="inDenFinal" class="answer-input" placeholder="共同分母"/>
+        <button class="btn" id="btnCheck3">檢查步驟3</button>
+      </div>
+      <div id="fb3" class="feedback" style="display:none"></div>
+    </div>
+
+    <!-- Step 4: 約分（可選） -->
+    <div class="step">
+      <b>步驟 4｜（可選）約分</b>
+      <div class="row">
+        <span>最簡分數：</span>
+        <input id="inSimpNum" class="answer-input" placeholder="最簡分子"/>
+        <span>/</span>
+        <input id="inSimpDen" class="answer-input" placeholder="最簡分母"/>
+        <button class="btn" id="btnCheck4">檢查步驟4</button>
+      </div>
+      <div id="fb4" class="feedback" style="display:none"></div>
+    </div>
+
+    <!-- 主要操作：送出/下一題 -->
+    <div class="controls">
+      <button class="btn primary" id="btnSubmitAll">整體送出評分</button>
+      <button class="btn" id="btnNextMain" disabled>下一題</button>
+    </div>
+
+    <!-- 行動裝置小鍵盤 -->
+    <div class="keypad" id="keypad"></div>
+  </section>
+</main>
+
+<div class="footer">© 2025 分數練習小宇宙 · 先懂步驟，再求速度 🌱</div>
+
+<script>
+/* ===== 基本狀態與工具 ===== */
+const SCORE_CORRECT = 10, SCORE_WRONG = 5, PROGRESS_TARGET = 15;
+
+const state = {
+  history:[], pointer:-1, score:0, streak:0
+};
+
+const $=s=>document.querySelector(s);
+const elProblem=$('#problem'), elQCount=$('#qCount'), elQCorrect=$('#qCorrect'), elQRate=$('#qRate');
+const elScore=$('#score'), elStreak=$('#streak'), elProgressFill=$('#progressFill');
+
+/* 音效 */
+function tone(ok=true){
+  const c = new (window.AudioContext||window.webkitAudioContext)();
+  const o = c.createOscillator(), g=c.createGain();
+  o.type = ok?'sine':'square'; o.frequency.value= ok?880:220;
+  o.connect(g); g.connect(c.destination);
+  g.gain.setValueAtTime(.001,c.currentTime); g.gain.exponentialRampToValueAtTime(.2,c.currentTime+.01);
+  o.start(); const d= ok?.12:.18; g.gain.exponentialRampToValueAtTime(.0001,c.currentTime+d); o.stop(c.currentTime+d+.01);
+}
+function updateStats(){
+  const total=state.history.length;
+  const correct=state.history.filter(h=>h.okAll).length;
+  const rate= total? Math.round(correct*100/total):0;
+  elQCount.textContent=total; elQCorrect.textContent=correct; elQRate.textContent=rate+'%';
+  elScore.textContent=state.score; elStreak.textContent=state.streak;
+  elProgressFill.style.width= Math.min(100, Math.round(total/PROGRESS_TARGET*100))+'%';
+}
+
+/* ===== 九九表產生 ===== */
+function buildMulTable(){
+  const box = $('#mulTable');
+  let html='<table style="border-collapse:collapse;width:100%;font-size:12px">';
+  for(let r=1;r<=9;r++){
+    html+='<tr>';
+    for(let c=1;c<=9;c++){
+      html+=`<td style="border:1px solid #eee;padding:4px;text-align:center">${r}×${c}=${r*c}</td>`;
+    }
+    html+='</tr>';
+  }
+  html+='</table>';
+  box.innerHTML = html;
+}
+buildMulTable();
+$('#btnShowTable').onclick = ()=>{
+  const b=$('#mulTable');
+  b.style.display = (b.style.display==='none'||!b.style.display)?'block':'none';
+};
+
+/* ===== 題目生成（確保用 2~9 可找到 LCM） ===== */
+function choice(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1))+a; }
+function signNum(n){ return n<0?`(${n})`:`${n}`; }
+
+function genQuestion(){
+  // 分母 2~9，LCM 不大；分子 −9~9（可為 0），運算 + 或 −
+  const b1=randInt(2,9), b2=randInt(2,9);
+  const a1=randInt(-9,9), a2=randInt(-9,9);
+  const op = choice(['+','-']);
+
+  // LCM by small multiples
+  function lcm(x,y){ const g=(a,b)=>b?g(b,a%b):a; return Math.abs(x*y)/g(x,y); }
+  const L = lcm(b1,b2);
+  // 顯示
+  const display = `${signNum(a1)}/${b1} ${op} ${signNum(a2)}/${b2}`;
+  return {a1,b1,a2,b2,op,L,display};
+}
+
+/* ===== 步驟檢查與診斷 ===== */
+function gcd(a,b){ a=Math.abs(a); b=Math.abs(b); return b?gcd(b,a%b):a; }
+function feedback(el, msg, ok=false){
+  el.style.display='block'; el.innerHTML = (ok? '✅ ':'❌ ')+ msg;
+}
+
+function diagnoseStep1(q, LCM, m1, m2){
+  const tips=[];
+  if(LCM % q.b1!==0 || LCM % q.b2!==0) tips.push('這個 LCM 不是兩個分母的共同倍數，可以用九九表找同時出現的倍數。');
+  if(q.b1*m1!==LCM) tips.push(`m₁ 應使 b₁×m₁ = ${LCM}，所以 m₁ 應為 ${LCM/q.b1}。`);
+  if(q.b2*m2!==LCM) tips.push(`m₂ 應使 b₂×m₂ = ${LCM}，所以 m₂ 應為 ${LCM/q.b2}。`);
+  if(tips.length===0) tips.push('做得好！下一步把分子/分母都乘上對應的 m。');
+  return tips;
+}
+function diagnoseStep2(q, LCM, A1p, A2p, D1, D2, m1, m2){
+  const tips=[];
+  if(D1!==LCM || D2!==LCM) tips.push('等值分數的分母都應該是共同分母 LCM。');
+  if(A1p!==q.a1*m1) tips.push('第一個分子的等值應為 a₁×m₁。別忘了分子也要乘 m₁。');
+  if(A2p!==(q.op==='+'? q.a2*m2 : q.a2*m2)) tips.push('第二個分子的等值應為 a₂×m₂。注意 a₂ 可以是負數。');
+  if(tips.length===0) tips.push('很好！現在分母相同，可以做分子加減了。');
+  return tips;
+}
+function diagnoseStep3(q, numSum, denFinal, L){
+  const tips=[];
+  const trueSum = q.op==='+' ? q.a1*(L/q.b1) + q.a2*(L/q.b2)
+                              : q.a1*(L/q.b1) - q.a2*(L/q.b2);
+  if(denFinal!==L) tips.push('同分母加減後，分母仍是共同分母 LCM。');
+  if(numSum!==trueSum){
+    tips.push('分子合併時要小心負號：');
+    if(q.op==='-') tips.push('a/b − c/d = a/b + (−c/d)。可把第二個分子先視為負，再相加。');
+    else tips.push('把等值後的兩個分子直接相加（包含負號）。');
+  }
+  if(tips.length===0) tips.push('完成主運算！若可約分，請進入下一步。');
+  return tips;
+}
+function diagnoseStep4(num, den, simpN, simpD){
+  const tips=[];
+  const g = gcd(num,den);
+  const n0 = den<0? -num : num; // 不讓分母為負
+  const d0 = Math.abs(den);
+  const nS = (n0/g), dS = (d0/g);
+  if(d0===0) return ['分母不可為 0。'];
+  if(simpN!==nS || simpD!==dS){
+    tips.push(`最簡應為 ${nS}/${dS}。`);
+    tips.push('把分子分母同除以最大公因數（可用九九表找共同因數）。');
+  }else{
+    tips.push('太好了～結果已是最簡！');
+  }
+  return tips;
+}
+
+/* ===== UI 綁定與流程 ===== */
+const elA1=$('#a1'), elB1=$('#b1'), elA2=$('#a2'), elB2=$('#b2'), elOp=$('#op'), elOp2=$('#op2');
+const inLCM=$('#inLCM'), inM1=$('#inM1'), inM2=$('#inM2'), fb1=$('#fb1');
+const inA1p=$('#inA1p'), inA2p=$('#inA2p'), inDen=$('#inDen'), inDen2=$('#inDen2'), fb2=$('#fb2');
+const inNumSum=$('#inNumSum'), inDenFinal=$('#inDenFinal'), fb3=$('#fb3');
+const inSimpNum=$('#inSimpNum'), inSimpDen=$('#inSimpDen'), fb4=$('#fb4');
+
+let current=null; // {a1,b1,a2,b2,op,L,display}
+function setProblem(t){ elProblem.textContent=t; }
+function clearInputs(){
+  [inLCM,inM1,inM2,inA1p,inA2p,inDen,inDen2,inNumSum,inDenFinal,inSimpNum,inSimpDen].forEach(i=>i.value='');
+  [fb1,fb2,fb3,fb4].forEach(f=>{f.style.display='none'; f.innerHTML='';});
+}
+function pushHistory(item){ state.history.push(item); state.pointer=state.history.length-1; }
+function showCurrent(){
+  const h=state.history[state.pointer]; if(!h) return;
+  renderQuestion(h.q);
+  setProblem(h.q.display);
+  clearInputs();
+  // 若有作答紀錄可回填（瀏覽上一題時）
+  if(h.ans){
+    inLCM.value=h.ans.lcm??''; inM1.value=h.ans.m1??''; inM2.value=h.ans.m2??'';
+    inA1p.value=h.ans.a1p??''; inA2p.value=h.ans.a2p??''; inDen.value=h.ans.d1??''; inDen2.value=h.ans.d2??'';
+    inNumSum.value=h.ans.sum??''; inDenFinal.value=h.ans.den??'';
+    inSimpNum.value=h.ans.sn??''; inSimpDen.value=h.ans.sd??'';
+  }
+  $('#btnPrev').disabled = (state.pointer<=0);
+  $('#btnNext').disabled = (state.pointer>=state.history.length-1);
+  $('#btnNextMain').disabled = (state.pointer>=state.history.length-1);
+}
+function renderQuestion(q){
+  elA1.textContent = q.a1; elB1.textContent = q.b1;
+  elA2.textContent = q.a2; elB2.textContent = q.b2;
+  elOp.textContent = q.op; elOp2.textContent = q.op;
+}
+
+/* 新題 */
+function newQuestion(){
+  const q = genQuestion();
+  current = q; setProblem(q.display); renderQuestion(q); clearInputs();
+  $('#btnNext').disabled=true; $('#btnNextMain').disabled=true;
+  pushHistory({q, okAll:false, ans:{}});
+  updateStats();
+}
+
+/* 檢查步驟 1 */
+$('#btnCheck1').onclick = ()=>{
+  if(!current) return;
+  const L = Number(inLCM.value), m1=Number(inM1.value), m2=Number(inM2.value);
+  const tips = diagnoseStep1(current,L,m1,m2);
+  const ok = (L===current.L && current.b1*m1===L && current.b2*m2===L);
+  feedback(fb1, tips.join('<br>• '), ok);
+  recordAns(ans=>{ans.lcm=L; ans.m1=m1; ans.m2=m2; ans.ok1=ok;});
+  tone(ok);
+};
+/* 檢查步驟 2 */
+$('#btnCheck2').onclick = ()=>{
+  if(!current) return;
+  const L=Number(inLCM.value), m1=Number(inM1.value), m2=Number(inM2.value);
+  const A1p=Number(inA1p.value), A2p=Number(inA2p.value), D1=Number(inDen.value), D2=Number(inDen2.value);
+  const tips = diagnoseStep2(current,L,A1p,A2p,D1,D2,m1,m2);
+  const ok = (D1===L && D2===L && A1p===current.a1*m1 && A2p===current.a2*m2);
+  feedback(fb2, tips.join('<br>• '), ok);
+  recordAns(ans=>{ans.a1p=A1p; ans.a2p=A2p; ans.d1=D1; ans.d2=D2; ans.ok2=ok;});
+  tone(ok);
+};
+/* 檢查步驟 3 */
+$('#btnCheck3').onclick = ()=>{
+  if(!current) return;
+  const L=Number(inLCM.value), m1=Number(inM1.value), m2=Number(inM2.value);
+  const trueA1p=current.a1*m1, trueA2p=current.a2*m2;
+  const numSum=Number(inNumSum.value), denFinal=Number(inDenFinal.value);
+  const expectSum = current.op==='+' ? trueA1p+trueA2p : trueA1p-trueA2p;
+  const tips = diagnoseStep3(current,numSum,denFinal,L);
+  const ok = (numSum===expectSum && denFinal===L);
+  feedback(fb3, tips.join('<br>• '), ok);
+  recordAns(ans=>{ans.sum=numSum; ans.den=denFinal; ans.ok3=ok;});
+  tone(ok);
+};
+/* 檢查步驟 4（約分，可選） */
+$('#btnCheck4').onclick = ()=>{
+  if(!current) return;
+  const num = Number(inNumSum.value), den = Number(inDenFinal.value);
+  const sn=Number(inSimpNum.value), sd=Number(inSimpDen.value);
+  const tips = diagnoseStep4(num,den,sn,sd);
+  const g = gcd(num,den), n0= den<0? -num:num, d0=Math.abs(den);
+  const ok = (sd!==0 && sn===(n0/g) && sd===(d0/g));
+  feedback(fb4, tips.join('<br>• '), ok);
+  recordAns(ans=>{ans.sn=sn; ans.sd=sd; ans.ok4=ok;});
+  tone(ok);
+};
+
+/* 整體送出評分 */
+$('#btnSubmitAll').onclick = ()=>{
+  if(!current) return;
+  const h = state.history[state.pointer]; if(!h) return;
+  const ok1 = !!h.ans.ok1, ok2=!!h.ans.ok2, ok3=!!h.ans.ok3;
+  const okAll = ok1 && ok2 && ok3; // 約分非必要，不計入必答
+  h.okAll = okAll;
+  if(okAll){ state.score+=SCORE_CORRECT; state.streak+=1; tone(true);
+    setProblem(`🎉 恭喜！你完成：${current.display}　（核心三步皆正確）`);
+  }else{ state.score-=SCORE_WRONG; state.streak=0; tone(false);
+    const lacks = ['步驟1','步驟2','步驟3'].filter((s,i)=>![ok1,ok2,ok3][i]).join('、')||'';
+    setProblem(`再試試！${current.display}　需要重檢：${lacks}`);
+  }
+  $('#btnNext').disabled=false; $('#btnNextMain').disabled=false;
+  updateStats();
+};
+
+/* 下一題/上一題/換一題 */
+$('#btnNext').onclick = ()=>{ if(state.pointer<state.history.length-1){ state.pointer++; showCurrent(); } };
+$('#btnNextMain').onclick = ()=>{ if(state.pointer<state.history.length-1){ state.pointer++; showCurrent(); } else newQuestion(); };
+$('#btnPrev').onclick = ()=>{ if(state.pointer>0){ state.pointer--; showCurrent(); } };
+$('#btnNew').onclick = newQuestion;
+$('#btnReset').onclick = ()=>{
+  if(confirm('重置本次統計與題目？')){
+    Object.assign(state,{history:[],pointer:-1,score:0,streak:0});
+    setProblem('已重置。按「換一題」開始'); updateStats();
+    $('#btnPrev').disabled=true; $('#btnNext').disabled=true; $('#btnNextMain').disabled=true;
+    clearInputs();
+  }
+};
+
+/* 紀錄作答 */
+function recordAns(mut){
+  const h=state.history[state.pointer]; if(!h) return;
+  h.ans = h.ans || {}; mut(h.ans);
+}
+
+/* 行動鍵盤（含負號） */
+(function buildKeypad(){
+  const pad=$('#keypad'); const keys=['7','8','9','⌫','清',
+                                      '4','5','6','-','+',
+                                      '1','2','3','0','送出'];
+  pad.innerHTML='';
+  keys.forEach(k=>{
+    const b=document.createElement('button'); b.className='key'+(k==='送出'?' primary':''); b.textContent=k; pad.appendChild(b);
+    b.onclick=()=>{
+      const inputs=[inLCM,inM1,inM2,inA1p,inA2p,inDen,inDen2,inNumSum,inDenFinal,inSimpNum,inSimpDen];
+      const active=document.activeElement; const target = inputs.includes(active)?active:inLCM;
+      if(k==='送出'){ $('#btnSubmitAll').click(); return; }
+      if(k==='清'){ target.value=''; return; }
+      if(k==='⌫'){ target.value = String(target.value).slice(0,-1); return; }
+      if(k==='+'||k==='-'){
+        if(String(target.value).startsWith('-')){ if(k==='+') target.value = String(target.value).slice(1); }
+        else{ if(k==='-') target.value = '-'+String(target.value); }
+        return;
+      }
+      target.value += k;
+    };
+  });
+})();
+
+/* 初始化 */
+updateStats();
+</script>
+</body>
+</html>
